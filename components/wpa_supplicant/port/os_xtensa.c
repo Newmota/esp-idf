@@ -29,7 +29,9 @@
 #include "esp_random.h"
 #include "utils/common.h"
 #include "utils/const_time.h"
+#ifdef CONFIG_CRYPTO_MBEDTLS
 #include "mbedtls/platform_util.h"
+#endif
 
 int os_memcmp_const_impl(const void *a, const void *b, size_t len)
 {
