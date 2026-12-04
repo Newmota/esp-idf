@@ -85,7 +85,6 @@ set(bt_priv_requires
     esp_pm
     esp_phy
     esp_coex
-    mbedtls
     esp_driver_uart
     vfs
     esp_ringbuf
@@ -106,6 +105,17 @@ if(bt_component_type STREQUAL "LIBRARY")
     idf_component_optional_requires(PRIVATE ble_insights)
 else()
     idf_component_optional_requires(INTERFACE ble_insights)
+endif()
+
+# Only the mbedtls crypto stacks use mbedtls; tinycrypt does not need it.
+idf_build_get_property(build_components BUILD_COMPONENTS)
+if(mbedtls IN_LIST build_components)
+    if(bt_component_type STREQUAL "LIBRARY")
+        idf_component_optional_requires(PRIVATE mbedtls)
+    endif()
+elseif(CONFIG_BT_SMP_CRYPTO_STACK_MBEDTLS OR CONFIG_BT_NIMBLE_CRYPTO_STACK_MBEDTLS
+       OR CONFIG_BT_LE_CRYPTO_STACK_MBEDTLS)
+    message(FATAL_ERROR "bt: the mbedtls crypto stack needs the mbedtls component")
 endif()
 
 if(CONFIG_BT_ENABLED)
